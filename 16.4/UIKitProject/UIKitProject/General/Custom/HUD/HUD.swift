@@ -9,11 +9,13 @@ import UIKit
 
 enum HUD {
     static var window: UIWindow? {
-        UIApplication.shared.delegate?.window ?? nil
+//        UIApplication.shared.delegate?.window ?? nil
+        Screen.keyWindow
     }
     static func window(topLevel: Bool = false) -> UIWindow? {
 //        if topLevel, !adWindow.isHidden { return adWindow }
-        return UIApplication.shared.delegate?.window ?? nil
+//        return UIApplication.shared.delegate?.window ?? nil
+        Screen.keyWindow
     }
     class BaseView: UIView {
         override init(frame: CGRect) {
