@@ -8,24 +8,38 @@
 import UIKit
 
 public protocol WaterflowLayoutDelegate: NSObjectProtocol {
+    /// 返回指定瀑布流项目在给定宽度下的高度。
     func collectionView(_ collectionView: UICollectionView, layout waterflowLayout: WaterflowLayout, heightForItemAt index: Int, itemWidth: CGFloat) -> CGFloat
 }
 public class WaterflowLayout: UICollectionViewLayout {
+    /// 瀑布流内容相对集合视图四边的边距。
     public var edgeInset: UIEdgeInsets = UIEdgeInsets(top: 10, left: 10, bottom: 10, right: 10)
+    /// 同一列相邻项目之间的纵向间距。
     public var rowSpacing: CGFloat = 10
+    /// 相邻列之间的横向间距。
     public var columnSpacing: CGFloat = 10
+    /// 各列宽度所占的相对比例。
     public var columnWidthRatios: [CGFloat] = [1, 1]
+    /// 可选的分区头视图尺寸。
     public var headerReferenceSize: CGSize?
+    /// 可选的分区尾视图尺寸。
     public var footerReferenceSize: CGSize?
-    
+
+    /// 提供项目高度的瀑布流布局代理。
     public unowned var delegate: WaterflowLayoutDelegate!
-     
+
+    /// 当前计算得到的完整内容高度。
     private var contentHeight: CGFloat = 0
+    /// 各列当前已占用的最大纵向位置。
     private var columnHeights: [CGFloat] = []
+    /// 当前布局生成的全部项目和补充视图属性。
     private var layoutAttrs: [UICollectionViewLayoutAttributes] = []
+    /// 按列宽比例计算得到的各列实际宽度。
     private var itemWs: [CGFloat] = []
+    /// 各列左边缘的横向坐标。
     private var itemLefts: [CGFloat] = []
-     
+
+    /// 根据当前数据、列比例和补充视图重新生成全部布局属性。
     public override func prepare() {
         super.prepare()
         
@@ -75,9 +89,11 @@ public class WaterflowLayout: UICollectionViewLayout {
             columnHeights = columnHeights.map { _ in contentHeight }
         }
     }
+    /// 返回当前已计算的全部布局属性。
     public override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
         layoutAttrs
     }
+    /// 将指定项目放入当前高度最小的列并返回布局属性。
     public override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
         let attr = UICollectionViewLayoutAttributes(forCellWith: indexPath)
         
@@ -97,6 +113,7 @@ public class WaterflowLayout: UICollectionViewLayout {
         return attr
     }
     
+    /// 返回瀑布流计算后的滚动内容尺寸。
     public override var collectionViewContentSize: CGSize {
         CGSize(width: 0, height: contentHeight)
     }
@@ -105,9 +122,12 @@ public class WaterflowLayout: UICollectionViewLayout {
 
 
 class CoverFlowLayout: UICollectionViewFlowLayout {
+    /// 当前位于集合视图中心的项目索引。
     private(set) var selectedIndex = -1
+    /// 中心项目变化时回传旧索引和新索引。
     var onSelectedIndexChange: ((Int, Int) -> Void)?
-    
+
+    /// 配置横向快速减速的居中卡片布局和两侧边距。
     override func prepare() {
         super.prepare()
         scrollDirection = .horizontal
@@ -122,6 +142,7 @@ class CoverFlowLayout: UICollectionViewFlowLayout {
         sectionInset = UIEdgeInsets(top: 0, left: inset, bottom: 0, right: inset)
     }
     
+    /// 根据项目与可视区域中心的距离为卡片应用缩放效果。
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
         // 1.获取该范围内的布局数组
         guard let attributes = super.layoutAttributesForElements(in: rect),
@@ -184,6 +205,7 @@ class CoverFlowLayout: UICollectionViewFlowLayout {
         return targetPoint
     }
     
+    /// 滚动边界变化时持续刷新缩放布局。
     override func shouldInvalidateLayout(forBoundsChange newBounds: CGRect) -> Bool {
         return true
     }

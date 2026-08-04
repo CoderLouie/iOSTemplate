@@ -10,6 +10,7 @@ import UIKit
 // MARK: - Alert
 extension HUD {
     class AlertView: HUD.ActionView {
+        /// 创建居中的图片、提示文字和操作按钮弹窗布局。
         override func setup() {
             super.setup()
             
@@ -41,25 +42,30 @@ extension HUD {
                 }
             }
         }
+        /// 显示弹窗提示文字的标签。
         fileprivate unowned var label: UILabel!
+        /// 显示弹窗提示图片的图片视图。
         fileprivate unowned var imageView: UIImageView!
     }
     
     enum Alert {
+        /// 在窗口上显示带可选图片和操作按钮的提示弹窗。
         static func show(
             topLevel: Bool = false,
             image: UIImage? = nil,
             message: String,
             actionTitle: String = "OK".localized,
-            action: (() -> Void)? = nil) {                 HUD.Content.show(topLevel: topLevel) {
+            action: (() -> Void)? = nil) {
+                HUD.Content.show(topLevel: topLevel) {
                     let view = HUD.AlertView()
                     view.imageView.image = image
                     view.label.text = message
-//                view.addAction(actionTitle, closure: action)
+                    view.addAction(actionTitle, closure: action)
                     return view
                 }
-            }
-        
+        }
+
+        /// 在顶层窗口显示内购失败提示。
         static func showIAPError(_ tip: String? = nil, action: (() -> Void)? = nil) {
             let tips = tip ?? "iap_error".localized
             show(topLevel: true, image: UIImage(named: "img_wifierror"), message: tips, action: action)

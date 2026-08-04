@@ -10,10 +10,13 @@ import UIKit
 import SwifterKnife
 
 protocol HUDActionAdded: HUDDismissable {
+    /// 将按钮加入弹窗操作区，并可在前一个按钮后设置额外间距。
     func afterAddButton(_ button: UIControl, _ vOffset: CGFloat?)
+    /// 弹窗关闭后的统一回调。
     var onDimiss: ((Any) -> Void)? { get set }
 }
 extension HUDActionAdded {
+    /// 设置携带弹窗实例和按钮标记的关闭回调。
     func setOnDismiss(_ closure: @escaping (_ this: Self, _ tag: Int) -> Void) {
         self.onDimiss = { p in
             guard let info = p as? (Self, Int) else { return }
@@ -21,6 +24,7 @@ extension HUDActionAdded {
         }
     }
     
+    /// 关闭弹窗并依次触发本次完成回调和统一关闭回调。
     func dismiss(with tag: Int, completion: ((_ this: Self, _ tag: Int) -> Void)? = nil) {
         self.dismiss { [unowned self] in
             completion?(self, tag)
@@ -28,6 +32,7 @@ extension HUDActionAdded {
         }
     }
     
+    /// 为按钮绑定点击事件并加入操作区。
     func _addAction(_ button: UIControl,
                     vOffset: CGFloat? = nil,
                     closure: @escaping (Self, UIControl) -> Void) -> UIControl {
@@ -37,7 +42,8 @@ extension HUDActionAdded {
         afterAddButton(button, vOffset)
         return button
     }
-    
+
+    /// 添加点击后自动关闭弹窗的操作按钮。
     @discardableResult
     func addAction(_ button: UIControl,
                    vOffset: CGFloat? = nil,
@@ -48,6 +54,8 @@ extension HUDActionAdded {
             }
         }
     }
+
+    /// 添加点击后保留弹窗并回传弹窗实例的操作按钮。
     @discardableResult
     func addAction1(_ button: UIControl,
                     vOffset: CGFloat? = nil,
@@ -56,6 +64,8 @@ extension HUDActionAdded {
             closure(this)
         }
     }
+
+    /// 添加点击后关闭弹窗并回传弹窗和按钮的操作按钮。
     @discardableResult
     func addAction2(_ button: UIControl,
                     vOffset: CGFloat? = nil,
@@ -71,14 +81,16 @@ extension HUDActionAdded {
 
 extension HUD {
     class ActionView: HUD.ContentView, HUDActionAdded {
-        
+        /// 弹窗顶部内容区的边距。
         var topContainerEdgeInset: UIEdgeInsets {
             .init(top: 28.fit, left: h20, bottom: 0, right: h20)
         }
+        /// 弹窗底部操作区的边距。
         var bottomContainerEdgeInset: UIEdgeInsets {
             .init(top: h20, left: h20, bottom: h20, right: h20)
         }
-        
+
+        /// 创建操作弹窗的顶部内容区和底部按钮栈。
         override func setup() {
             super.setup()
             
@@ -108,6 +120,7 @@ extension HUD {
                 }
             }
         }
+        /// 将按钮加入底部按钮栈，并按需设置自定义间距。
         func afterAddButton(_ button: UIControl, _ vOffset: CGFloat?) {
             if let space = vOffset,
                 let last = bottomContainer.arrangedSubviews.last {
@@ -115,9 +128,12 @@ extension HUD {
             }
             bottomContainer.addArrangedSubview(button)
         }
+        /// 弹窗关闭后的统一回调。
         var onDimiss: ((Any) -> Void)?
-        
+
+        /// 承载标题或说明内容的顶部容器。
         private(set) unowned var topContainer: VirtualView!
+        /// 按纵向排列操作按钮的底部容器。
         private(set) unowned var bottomContainer: UIStackView!
     }
      

@@ -11,12 +11,26 @@ inhibit_all_warnings!
 use_frameworks!
 install! 'cocoapods', :preserve_pod_file_structure => true
 
+
+def use_local = true
+
 def commonPods 
   
-  # pod 'YYKit', :git => 'https://github.com/CoderLouie/YYKit.git', :branch => 'swift'
-  pod 'SwifterKnife', :git => 'https://github.com/CoderLouie/SwifterKnife.git', :branch => 'develop'
   pod 'SnapKit', :git => 'https://github.com/CoderLouie/SnapKit.git', :branch => 'my_source'
-  pod 'lottie-ios'
+  # pod 'lottie-ios'
+  pod 'Alamofire'
+
+  if use_local
+    pod 'SwifterKnife', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/SwifterKnife'
+    # pod 'SwiftyTiger/Thinking', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyTiger'
+    # pod 'SwiftyNetwork', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyNetwork'
+    # pod 'SwiftyIssued/Thinking', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyIssued'
+  else
+    pod 'SwifterKnife', :git => 'https://github.com/CoderLouie/SwifterKnife.git', :branch => 'develop'
+    # pod 'SwiftyTiger/Thinking', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHTiger.git'
+    # pod 'SwiftyNetwork', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHNetwork.git'
+    # pod 'SwiftyIssued/Thinking', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHIssued.git'
+  end
 
 end
 

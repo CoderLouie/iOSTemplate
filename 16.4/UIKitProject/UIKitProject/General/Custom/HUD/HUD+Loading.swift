@@ -9,11 +9,15 @@ import UIKit
 
 // MARK: - Loading
 fileprivate protocol LoadingAction {
+    /// 显示加载视图。
     func show()
+    /// 关闭并移除加载视图。
     func dismiss()
 }
 extension LoadingAction where Self: UIView {
+    /// 默认显示实现无需额外动画。
     func show() {}
+    /// 默认关闭实现直接从父视图移除。
     func dismiss() { removeFromSuperview() }
 }
 fileprivate typealias LoadingViewAction = LoadingAction & UIView
@@ -25,6 +29,7 @@ import Lottie
 extension HUD {
     
     fileprivate class IndicatorLoading: UIView, LoadingAction {
+        /// 创建带模糊背景的系统菊花加载视图。
         convenience init(blurStyle: UIBlurEffect.Style, indicatorStyle: UIActivityIndicatorView.Style) {
             self.init(frame: UIScreen.main.bounds)
             let blurView = UIVisualEffectView(effect: UIBlurEffect(style: blurStyle)).then {
@@ -50,6 +55,7 @@ extension HUD {
     
     
     fileprivate class LottieLoading: UIView, LoadingAction {
+        /// 从 Loading.bundle 读取指定动画并创建全屏加载视图。
         convenience init?(_ filePath: String) {
             guard let bundlePath = Bundle.main.path(forResource: "Loading", ofType: "bundle"),
                   let bundle = Bundle(path: bundlePath),
@@ -72,12 +78,14 @@ extension HUD {
             }
             #endif
         }
+        /// 通过渐显动画显示加载视图。
         func show() {
             alpha = 0
             UIView.animate(withDuration: 0.25) {
                 self.alpha = 1.0
             }
         }
+        /// 通过渐隐动画关闭并移除加载视图。
         func dismiss() {
             UIView.animate(withDuration: 0.25) {
                 self.alpha = 0.0
@@ -89,9 +97,10 @@ extension HUD {
     
     
     fileprivate class BuiltlnLoading: UIView, LoadingAction {
+        /// 创建项目内置旋转图标样式的加载视图。
         override init(frame: CGRect) {
             super.init(frame: UIScreen.main.bounds)
-            backgroundColor = UIColor(gray: 0, alpha: 0.6) 
+            backgroundColor = UIColor(gray: 0, alpha: 0.6)
             let boxView = UIView().then {
                 $0.layer.masksToBounds = true
                 $0.layer.cornerRadius = 15.fit
@@ -110,6 +119,7 @@ extension HUD {
                 $0.startLoading()
             }
         }
+        /// 禁止通过 Storyboard 或 XIB 解码创建加载视图。
         required init?(coder: NSCoder) {
             fatalError("init(coder:) has not been implemented")
         }
@@ -122,6 +132,7 @@ extension HUD {
             case indicator(UIActivityIndicatorView.Style = .large, blur: UIBlurEffect.Style = .light)
             case builtln
         }
+        /// 当前正在显示的加载视图，使用弱引用避免额外持有。
         private static weak var previousLoadingView: LoadingViewAction?
         
         /// topLevel为true表示显示级别和订阅页一样
@@ -144,12 +155,14 @@ extension HUD {
             loadingView.show()
             previousLoadingView = loadingView
         }
+        /// 关闭当前加载视图并清空引用。
         static func dismiss() {
             previousLoadingView?.dismiss()
             previousLoadingView = nil
         }
+        /// 当前是否存在正在显示的加载视图。
         static var isShowing: Bool {
             previousLoadingView != nil
-        } 
+        }
     }
 }

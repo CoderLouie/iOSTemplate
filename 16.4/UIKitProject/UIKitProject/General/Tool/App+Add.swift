@@ -8,60 +8,41 @@
 import UIKit
 
 extension App {
-    struct Environment: OptionSet {
-        let rawValue: Int
-        init(rawValue: Int) {
-            self.rawValue = rawValue
-        }
-        static var debug: Environment { .init(rawValue: 1 << 0) }
-        static var release: Environment { .init(rawValue: 1 << 1) }
-        static var development: Environment { .init(rawValue: 1 << 2) }
-        static var distributed: Environment { .init(rawValue: 1 << 3) }
+    
+    static func log(_ content: @autoclosure () -> String,
+                    tag: String = "App",
+                    toScreen: Bool = true) {
+        guard logEnable else { return }
+        let str = content()
+        print("[\(tag)] \(str)")
+        guard toScreen else { return }
+        SKS.log(str, level: .normal, tags: [tag])
     }
     
-    static var environment: Environment = {
-        var envir: Environment = []
-        #if DEBUG
-        envir.formUnion(.debug)
-        #else
-        envir.formUnion(.release)
-        #endif
-        
-        #if DEVELOPMENT
-        envir.formUnion(.development)
-        #else
-        envir.formUnion(.distributed)
-        #endif
-        
-        return envir
-    }()
     /// false表示正式环境，true表示测试服环境
-    static var isDevelopment: Bool {
-        #if DEVELOPMENT
+    static var isDev: Bool {
+#if DEVELOPMENT
         return true
-        #else
+#else
         return false
-        #endif
+#endif
     }
-     
+    
     /// 用于Release环境输出日志(true), 正式包需设置为false
     static var logEnable: Bool {
         return true
     }
     /// 是否是我们平常开发写代码的调试模式
     static var isCoding: Bool {
-        #if DEVELOPMENT
-        #if DEBUG
+#if DEVELOPMENT
+#if DEBUG
         return true
-        #else
+#else
         return false
-        #endif
-        #else
+#endif
+#else
         return false
-        #endif
-    }
-    static var isSandbox: Bool {
-        Bundle.main.appStoreReceiptURL?.path.contains("sandboxReceipt") ?? false
+#endif
     }
     
     
@@ -73,6 +54,20 @@ extension App {
         return devAppID
 #else
         return disAppID
+#endif
+    }
+    
+    static var devBundleId: String {
+        "com.go.clean.easily"
+    }
+    static var disBundleId: String {
+        "com.efficient.sweep.go"
+    }
+    static var bundleId: String {
+#if DEVELOPMENT
+        return devBundleId
+#else
+        return disBundleId
 #endif
     }
 }

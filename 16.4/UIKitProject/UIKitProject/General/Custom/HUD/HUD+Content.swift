@@ -11,21 +11,25 @@ import SwifterKnife
 
 
 protocol HUDDismissable: AnyObject {
+    /// 关闭弹窗并在动画结束后执行回调。
     func dismiss(completion: (() -> Void)?)
 }
 
 extension HUD {
-    // 123
+
     class ContentView: HUD.BaseView, HUDDismissable {
-        
+        /// 需要跟随键盘避让的输入视图，子类可按需重写。
         var theInputView: UIView? {
             nil
         }
+        /// 是否订阅键盘高度变化，子类可按需重写。
         var subscribeKeyboardChangeFrameEvent: Bool {
             return false
         }
+        /// 键盘弹出前内容容器的原始变换。
         private var originTransform: CGAffineTransform?
-        
+
+        /// 根据键盘位置移动或还原内容容器。
         @objc private func keyboardWillChangeFrame(_ notify: Notification) {
             guard let event = KeyboardEvent(notification: notify),
                   let view = theInputView else { return }
@@ -53,8 +57,10 @@ extension HUD {
             }
         }
         
+        /// 是否允许点击内容区之外的背景关闭弹窗。
         var tapBackgroundToDismiss: Bool = false
-        
+
+        /// 在允许时响应背景触摸并关闭弹窗。
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             guard tapBackgroundToDismiss else { return }
             guard let touch = touches.first else { return }
@@ -66,6 +72,7 @@ extension HUD {
             }
         }
         
+        /// 创建遮罩背景和圆角内容容器，并按需监听键盘。
         internal override func setup() {
             super.setup()
             
@@ -83,6 +90,7 @@ extension HUD {
             }
         }
         
+        /// 将弹窗覆盖到指定视图并执行显示动画。
         func show(on view: UIView) {
             frame = view.bounds
             view.addSubview(self)
@@ -91,6 +99,7 @@ extension HUD {
                 
             }
         }
+        /// 执行隐藏动画，完成后移除弹窗。
         func dismiss(completion: (() -> Void)?) {
             doAnimation(false) {
                 completion?()
@@ -98,14 +107,17 @@ extension HUD {
             }
         }
         
+        /// 执行显示或隐藏动画；基础实现直接结束，子类可重写。
         func doAnimation(_ show: Bool,
                          completion: @escaping () -> Void) {
             completion()
         }
+        /// 承载弹窗实际内容的圆角容器。
         private(set) unowned var contentView: UIView!
     }
     
     enum Content {
+        /// 在应用窗口上创建并显示指定类型的内容弹窗。
         static func show<T: HUD.ContentView>(
             topLevel: Bool = false,
             careteFactory: () -> T) {
