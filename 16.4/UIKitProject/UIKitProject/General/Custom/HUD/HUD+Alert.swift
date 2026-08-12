@@ -60,7 +60,7 @@ extension HUD {
                     let view = HUD.AlertView()
                     view.imageView.image = image
                     view.label.text = message
-                    view.addAction(actionTitle, closure: action)
+//                    view.addAction(actionTitle, closure: action)
                     return view
                 }
         }

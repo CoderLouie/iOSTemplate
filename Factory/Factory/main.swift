@@ -35,7 +35,7 @@ private func createProject16_4UIKit() {
     let fromPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/iOSTemplate/16.4/UIKitProject/"
 //    let toPath = "/Users/liyang/Desktop/Program/2026/06/NewProject/"
 //    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/SweepGo/"
-    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Test/GoPlayer/"
+    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/Clean/RateClean/"
     Finder.cloneProject(fromPath: fromPath, toPath: toPath)
 }
 private func createProject16_4_swiftUI() {
