@@ -1,0 +1,279 @@
+# iOS Dev 自动打包、蒲公英上传与飞书通知工具
+
+这套工具使用 macOS/Xcode 自带能力完成以下流程：
+
+```text
+配置检查
+  → 读取 Xcode Version / Build
+  → 读取 Git 分支和最近提交
+  → 飞书“开始打包”卡片
+  → xcodebuild Archive
+  → Debugging + Automatically manage signing 导出 IPA
+  → 蒲公英 API 2.0 快速上传并等待发布
+  → 飞书“打包成功”卡片和蒲公英安装按钮
+```
+
+任一步骤失败时，会发送红色的飞书失败卡片，并保留本地构建日志。
+
+## 1. 环境要求
+
+只需要以下工具，不需要安装 Fastlane、Ruby Gem、jq 或 Python 第三方包：
+
+- Xcode 和 Xcode Command Line Tools
+- Python 3
+- curl
+- Git
+- 项目自身依赖；SweepGo 当前使用 CocoaPods，因此需保证 `Pods/` 和 workspace 可用
+
+检查命令：
+
+```bash
+xcodebuild -version
+python3 --version
+curl --version
+git --version
+```
+
+## 2. Xcode 自动签名前置条件
+
+当前默认导出行为对应 Xcode GUI：
+
+```text
+Archive
+→ Distribute App
+→ Custom
+→ Debugging
+→ Automatically manage signing
+```
+
+脚本生成的核心导出配置为：
+
+```text
+method = debugging
+signingStyle = automatic
+```
+
+使用前请确认：
+
+1. Xcode → Settings → Accounts 已登录 Apple Developer 账号。
+2. 登录账号有配置文件中 `DEVELOPMENT_TEAM` 对应团队的权限。
+3. Dev Target 的 Signing & Capabilities 已选择同一 Team，并启用 Automatically manage signing。
+4. App Bundle ID 和所需 Capabilities 已在 Apple Developer 后台存在。
+5. 需要安装 IPA 的设备已登记到开发团队；Debugging 包不能安装到未登记设备。
+
+脚本在 Archive 和 Export 阶段都会传入 `-allowProvisioningUpdates`，允许 Xcode 自动获取或更新开发签名资源。
+
+## 3. 配置文件
+
+所有项目参数、服务地址和密钥均集中在：
+
+```text
+BuildTools/iOSPackage/config.local.sh
+```
+
+配置模板为：
+
+```text
+BuildTools/iOSPackage/config.example.sh
+```
+
+`config.local.sh` 已加入 `.gitignore`。迁移到其他项目时，复制模板并修改这一份配置即可：
+
+```bash
+cp BuildTools/iOSPackage/config.example.sh \
+   BuildTools/iOSPackage/config.local.sh
+chmod 600 BuildTools/iOSPackage/config.local.sh
+```
+
+SweepGo 已生成本地配置，并预填以下工程信息：
+
+```text
+Workspace: SweepGo.xcworkspace
+Scheme: SweepGo_dev
+Configuration: Release
+Bundle ID: com.go.clean.easily
+Export method: debugging
+Signing style: automatic
+```
+
+仍需填写三项本地密钥：
+
+```bash
+PGYER_API_KEY="蒲公英 API Key"
+PGYER_INSTALL_PASSWORD="蒲公英安装密码"
+FEISHU_WEBHOOK_URL="飞书机器人完整 Webhook URL"
+```
+
+如果飞书机器人开启了签名校验，还需要填写：
+
+```bash
+FEISHU_SIGN_SECRET="飞书签名密钥"
+```
+
+配置文件内每个项目均有简体中文说明，包括上传区域、超时、通知开关和 Git 提交条数。
+
+## 4. 飞书机器人配置
+
+1. 打开需要接收通知的飞书群。
+2. 进入“群设置 → 群机器人 → 添加机器人 → 自定义机器人”。
+3. 配置机器人名称和安全策略。
+4. 复制完整 Webhook URL 到 `FEISHU_WEBHOOK_URL`。
+5. 如果安全策略启用了签名校验，将签名密钥写入 `FEISHU_SIGN_SECRET`。
+
+飞书自定义机器人说明：<https://open.feishu.cn/document/client-docs/bot-v3/add-custom-bot>
+
+飞书卡片包含：
+
+- 应用名称
+- Git 分支
+- Version
+- Build
+- 更新明细（可手动传入，未传时使用最近 Git 提交历史）
+- 蒲公英安装按钮（上传成功后）
+- 执行时间
+
+单独测试飞书，不打包、不上传：
+
+```bash
+BuildTools/iOSPackage/build.sh --notify-test
+```
+
+## 5. 蒲公英配置
+
+在蒲公英后台的“API 信息”页面获取 API Key，填入 `PGYER_API_KEY`。
+
+工具使用蒲公英 API 2.0 推荐的快速上传流程：
+
+1. 请求 `getCOSToken` 获取临时上传地址。
+2. 使用系统 curl 流式上传 IPA。
+3. 每隔数秒调用 `buildInfo`，直到发布成功或超时。
+4. 从响应的 `buildShortcutUrl` 动态生成安装地址。
+
+COS 临时签名字段使用 `curl --form-string` 发送，与蒲公英官方 Shell 示例保持一致。上传失败时会解析并输出 COS 返回的 `Code`、`Message` 和 `RequestId`，但不会输出 API Key 或临时签名。
+
+蒲公英官方接口说明：<https://www.pgyer.com/doc/view/api_upload>
+
+安装方式配置：
+
+```text
+PGYER_INSTALL_TYPE=1  公开安装
+PGYER_INSTALL_TYPE=2  密码安装
+PGYER_INSTALL_TYPE=3  邀请安装
+```
+
+密码安装时必须填写 `PGYER_INSTALL_PASSWORD`。
+
+## 6. 使用命令
+
+首次运行建议按以下顺序执行。
+
+### 6.1 安全预览
+
+读取真实工程设置并打印关键命令，但不打包、不联网：
+
+```bash
+BuildTools/iOSPackage/build.sh --dry-run
+```
+
+### 6.2 检查完整配置
+
+检查工程、Scheme、自动签名、Bundle ID 及服务密钥，但不发请求：
+
+```bash
+BuildTools/iOSPackage/build.sh --check
+```
+
+### 6.3 测试飞书
+
+```bash
+BuildTools/iOSPackage/build.sh --notify-test
+```
+
+### 6.4 只打包，不上传蒲公英
+
+```bash
+BuildTools/iOSPackage/build.sh --skip-upload
+```
+
+### 6.5 完整打包、上传和通知
+
+```bash
+BuildTools/iOSPackage/build.sh
+```
+
+手动指定本次更新明细：
+
+```bash
+BuildTools/iOSPackage/build.sh \
+  --update-desc "修复相册扫描问题并优化首页加载速度"
+```
+
+多条更新可以在参数中使用 `\n`，脚本会自动转换为真实换行：
+
+```bash
+BuildTools/iOSPackage/build.sh \
+  --update-desc '1. 更新 SDK\n2. 模拟 AF nofree 事件'
+```
+
+该内容会同时用于飞书卡片的“更新明细”和蒲公英更新说明。未传参数或内容为空时，默认读取 `GIT_COMMIT_COUNT` 指定条数的最近 Git 提交历史。
+
+### 6.6 只上传已有 IPA
+
+打包已经成功、只有蒲公英上传失败时，可以直接重试现有 IPA：
+
+```bash
+BuildTools/iOSPackage/build.sh \
+  --upload-only /绝对路径/YourApp.ipa \
+  --update-desc "补充测试包"
+```
+
+该模式不会重新 Archive，上传成功后仍会发送包含安装按钮的飞书卡片。
+
+### 6.7 跳过 clean
+
+```bash
+BuildTools/iOSPackage/build.sh --skip-clean
+```
+
+### 6.8 使用其他配置文件
+
+```bash
+BuildTools/iOSPackage/build.sh --config /绝对路径/another-project.sh
+```
+
+## 7. 构建产物
+
+每次执行会生成独立的时间戳目录：
+
+```text
+BuildTools/iOSPackage/output/年月日_时分秒/
+├── SweepGo_dev.xcarchive
+├── ExportOptions.plist
+├── build.log
+└── export/
+    └── SweepGo_dev.ipa
+```
+
+这些内容位于 `BuildTools/iOSPackage/output/`，已被项目 `.gitignore` 排除，不会进入 Git。
+
+## 8. 常见问题
+
+### Xcode 提示没有账号或无法创建 Profile
+
+确认 Xcode 已登录正确账号，并且账号属于配置的 Team。还要确认 Bundle ID 和项目 Capabilities 已在 Apple Developer 后台配置。
+
+### IPA 无法安装到测试设备
+
+默认 `debugging` 是开发调试分发，测试设备必须已登记并包含在开发描述文件中。面向更多设备分发时，应改用其他导出方式和对应签名资源。
+
+### 自动签名失败但 Xcode GUI 可以导出
+
+先在同一台机器使用 Xcode GUI 对 `SweepGo_dev` 成功 Archive/Distribute 一次，确认账号协议、证书和设备授权均已处理，然后重新执行脚本。
+
+### 飞书通知失败但打包成功
+
+飞书通知失败不会覆盖打包结果。检查 Webhook 是否完整、安全关键词是否匹配；启用签名校验时还要检查 `FEISHU_SIGN_SECRET`。
+
+### 从其他目录执行
+
+脚本会根据自身位置和配置解析项目路径，可以从任意工作目录运行，不要求先 `cd` 到项目根目录。

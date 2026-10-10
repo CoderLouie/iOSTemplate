@@ -66,4 +66,8 @@ playground.xcworkspace
 #Tools
 reports/
 .superset/
+
+# iOS Dev 自动打包工具的本地密钥配置与构建产物
+# BuildTools/iOSPackage/config.local.sh
+BuildTools/iOSPackage/output/
  

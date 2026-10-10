@@ -10,7 +10,8 @@ import Foundation
 
 private func createPodLib() {
     let fromPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/iOSTemplate/15.4/PodLib/"
-    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/IAP/"
+//    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/IAP/"
+    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyCompressor/"
     //let toPath = "/Users/liyang/Desktop/Program/2026/04/MomSHU/"
     Finder.cloneProject(fromPath: fromPath, toPath: toPath)
 }
@@ -34,8 +35,8 @@ private func createProject16_4() {
 private func createProject16_4UIKit() {
     let fromPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/iOSTemplate/16.4/UIKitProject/"
 //    let toPath = "/Users/liyang/Desktop/Program/2026/06/NewProject/"
-//    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/SweepGo/"
-    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/Clean/RateClean/"
+    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/AFSimulate/"
+//    let toPath = "/Users/liyang/Desktop/Program/Unbing/SourceTree/Project/Clean/RateClean/"
     Finder.cloneProject(fromPath: fromPath, toPath: toPath)
 }
 private func createProject16_4_swiftUI() {
@@ -51,12 +52,12 @@ private func create16_4Demo() {
 }
 
 //createDemo()
-//createPodLib()
+createPodLib()
 //createProject()
 //createProject16_4()
 //createProject16_4_swiftUI()
 //create16_4Demo()
-createProject16_4UIKit()
+//createProject16_4UIKit()
 //Process.runPodInstall(at: toPath)
 
 
