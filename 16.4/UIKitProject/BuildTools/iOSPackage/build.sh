@@ -144,7 +144,7 @@ require_config() {
   [[ "$value" != 请填写* ]] || fail "配置项 $name 仍是模板占位值，请检查 $CONFIG_FILE"
 }
 
-# 读取单一配置文件，并把相对路径解析为稳定的绝对路径。
+# 读取单一配置文件，具体配置由各运行模式按需校验。
 load_config() {
   if [[ "$CONFIG_FILE" != /* ]]; then
     CONFIG_FILE="$(pwd)/$CONFIG_FILE"
@@ -154,24 +154,12 @@ load_config() {
 
   # shellcheck disable=SC1090
   source "$CONFIG_FILE"
+}
 
+# 解析构建和上传所需的项目、产物目录，不依赖 Xcode 配置。
+prepare_project_paths() {
   require_config PROJECT_ROOT
-  require_config XCODE_CONTAINER_TYPE
-  require_config XCODE_CONTAINER_PATH
-  require_config XCODE_SCHEME
-  require_config XCODE_CONFIGURATION
-  require_config DEVELOPMENT_TEAM
-  require_config APP_DISPLAY_NAME
-  require_config EXPORT_METHOD
-  require_config EXPORT_SIGNING_STYLE
-  require_config ALLOW_PROVISIONING_UPDATES
-  require_config CLEAN_BEFORE_ARCHIVE
   require_config OUTPUT_DIRECTORY
-  require_config XCODEBUILD_COMMAND
-  require_config PYTHON3_COMMAND
-  require_config CURL_COMMAND
-  require_config GIT_COMMIT_COUNT
-
   local config_dir
   config_dir="$(dirname "$CONFIG_FILE")"
   if [[ "$PROJECT_ROOT" != /* ]]; then
@@ -179,16 +167,17 @@ load_config() {
   fi
   PROJECT_ROOT="$(cd "$PROJECT_ROOT" && pwd)"
 
-  if [[ "$XCODE_CONTAINER_PATH" != /* ]]; then
-    XCODE_CONTAINER_PATH="$PROJECT_ROOT/$XCODE_CONTAINER_PATH"
-  fi
   if [[ "$OUTPUT_DIRECTORY" != /* ]]; then
     OUTPUT_DIRECTORY="$PROJECT_ROOT/$OUTPUT_DIRECTORY"
   fi
+}
 
-  if [[ -n "${DEVELOPER_DIR_PATH:-}" ]]; then
-    export DEVELOPER_DIR="$DEVELOPER_DIR_PATH"
-  fi
+# 使用 Git 自身识别普通仓库和 worktree，供默认更新说明使用。
+check_git_repository() {
+  require_config GIT_COMMIT_COUNT
+  command -v git >/dev/null 2>&1 || fail "找不到 git"
+  [[ "$(git -C "$PROJECT_ROOT" rev-parse --is-inside-work-tree 2>/dev/null)" == "true" ]] \
+    || fail "PROJECT_ROOT 不是 Git 工作区：$PROJECT_ROOT"
 }
 
 # 检查完整流程需要的蒲公英与飞书配置。
@@ -215,13 +204,27 @@ check_service_config() {
     || fail "FEISHU_WEBHOOK_URL 必须是完整的 HTTP/HTTPS 地址"
 }
 
-# 检查 Xcode、Python、curl、Git 和构建容器是否可用。
+# 校验构建模式所需的 Xcode 配置、命令和构建容器。
 check_tools_and_project() {
+  require_config XCODE_CONTAINER_TYPE
+  require_config XCODE_CONTAINER_PATH
+  require_config XCODE_SCHEME
+  require_config XCODE_CONFIGURATION
+  require_config DEVELOPMENT_TEAM
+  require_config EXPORT_METHOD
+  require_config EXPORT_SIGNING_STYLE
+  require_config ALLOW_PROVISIONING_UPDATES
+  require_config CLEAN_BEFORE_ARCHIVE
+  require_config XCODEBUILD_COMMAND
+  require_config CURL_COMMAND
+  if [[ "$XCODE_CONTAINER_PATH" != /* ]]; then
+    XCODE_CONTAINER_PATH="$PROJECT_ROOT/$XCODE_CONTAINER_PATH"
+  fi
+  if [[ -n "${DEVELOPER_DIR_PATH:-}" ]]; then
+    export DEVELOPER_DIR="$DEVELOPER_DIR_PATH"
+  fi
   command -v "$XCODEBUILD_COMMAND" >/dev/null 2>&1 || fail "找不到 $XCODEBUILD_COMMAND"
-  command -v "$PYTHON3_COMMAND" >/dev/null 2>&1 || fail "找不到 $PYTHON3_COMMAND"
   command -v "$CURL_COMMAND" >/dev/null 2>&1 || fail "找不到 $CURL_COMMAND"
-  command -v git >/dev/null 2>&1 || fail "找不到 git"
-  [[ -d "$PROJECT_ROOT/.git" ]] || fail "PROJECT_ROOT 不是 Git 仓库：$PROJECT_ROOT"
   [[ -e "$XCODE_CONTAINER_PATH" ]] || fail "找不到 Xcode 构建容器：$XCODE_CONTAINER_PATH"
   [[ "$XCODE_CONTAINER_TYPE" == "workspace" || "$XCODE_CONTAINER_TYPE" == "project" ]] \
     || fail "XCODE_CONTAINER_TYPE 只能是 workspace 或 project"
@@ -247,7 +250,8 @@ read_build_setting() {
         {
           name=$1
           gsub(/^[[:space:]]+|[[:space:]]+$/, "", name)
-          if (name == target_key) { print $2; exit }
+          # 仅输出首个值，但读完整个输入，避免上游 printf 收到 SIGPIPE。
+          if (!found && name == target_key) { print $2; found=1 }
         }
       '
 }
@@ -316,7 +320,7 @@ print_summary() {
   log "Team ID：$DEVELOPMENT_TEAM"
 }
 
-# 调用 Python 辅助脚本发送飞书消息；通知失败只告警，不掩盖打包结果。
+# 调用 Python 辅助脚本发送飞书消息，由调用入口决定失败是否影响结果。
 send_feishu_notification() {
   local status="$1"
   local install_url="${2:-}"
@@ -327,33 +331,36 @@ send_feishu_notification() {
     return 0
   fi
 
-  if ! env \
+  env \
     FEISHU_WEBHOOK_URL="$FEISHU_WEBHOOK_URL" \
     FEISHU_SIGN_SECRET="${FEISHU_SIGN_SECRET:-}" \
     FEISHU_REQUEST_TIMEOUT_SECONDS="${FEISHU_REQUEST_TIMEOUT_SECONDS:-15}" \
-    "$PYTHON3_COMMAND" "$TOOL_DIR/feishu_notify.py" \
+    "${PYTHON3_COMMAND:-python3}" "$TOOL_DIR/feishu_notify.py" \
       --status "$status" \
-      --app "$APP_DISPLAY_NAME" \
+      --app "${APP_DISPLAY_NAME:-iOS App}" \
       --branch "$GIT_BRANCH" \
       --version "$APP_VERSION" \
       --build "$APP_BUILD" \
       --update-desc "$UPDATE_DESCRIPTION" \
       --install-url "$install_url" \
-      --error-message "$error_message"; then
-    warn "飞书通知发送失败，主流程继续"
-  fi
+      --error-message "$error_message"
 }
 
 # 捕获未处理错误，并在配置允许时发送失败卡片。
 on_error() {
   local exit_code=$?
   trap - ERR
+  # 命令替换中的错误交给主 Shell 通知，避免同一故障发送多条卡片。
+  if (( BASH_SUBSHELL > 0 )); then
+    exit "$exit_code"
+  fi
   local reason="步骤：$CURRENT_STEP"
   if [[ "$LOG_FILE" != "-" ]]; then
     reason="${reason}"$'\n'"构建日志：$LOG_FILE"
   fi
-  if is_true "${FEISHU_NOTIFY_ON_FAILURE:-false}"; then
-    send_feishu_notification "failure" "" "$reason" || true
+  if ! is_true "$DRY_RUN" && [[ "$MODE" == "build" || "$MODE" == "upload-only" ]] \
+    && is_true "${FEISHU_NOTIFY_ON_FAILURE:-false}"; then
+    send_feishu_notification "failure" "" "$reason" || warn "飞书失败通知发送失败"
   fi
   printf '\n打包失败：%s（退出码 %s）\n' "$CURRENT_STEP" "$exit_code" >&2
   exit "$exit_code"
@@ -495,33 +502,30 @@ print_dry_run() {
 # 协调整个检查、打包、上传和通知流程。
 main() {
   parse_args "$@"
+  trap on_error ERR
+  CURRENT_STEP="读取配置"
   load_config
-  check_tools_and_project
-  prepare_container_args
-  load_build_metadata
-  load_git_metadata
-  print_summary
+  require_config APP_DISPLAY_NAME
+  require_config PYTHON3_COMMAND
+  command -v "$PYTHON3_COMMAND" >/dev/null 2>&1 || fail "找不到 $PYTHON3_COMMAND"
 
-  if is_true "$DRY_RUN"; then
-    print_dry_run
-    log "DRY RUN 检查完成，没有打包、上传或发送通知"
-    exit 0
-  fi
-
-  if [[ "$MODE" == "check" ]]; then
-    check_service_config
-    log "配置检查通过；未执行网络请求或打包"
-    exit 0
-  fi
-
-  if [[ "$MODE" == "notify-test" ]]; then
+  if [[ "$MODE" == "notify-test" ]] && ! is_true "$DRY_RUN"; then
+    CURRENT_STEP="发送测试通知"
     require_config FEISHU_WEBHOOK_URL
     require_config FEISHU_REQUEST_TIMEOUT_SECONDS
     send_feishu_notification "start"
     exit 0
   fi
 
-  if [[ "$MODE" == "upload-only" ]]; then
+  CURRENT_STEP="检查项目目录和 Git"
+  prepare_project_paths
+  check_git_repository
+  load_git_metadata
+
+  if [[ "$MODE" == "upload-only" ]] && ! is_true "$DRY_RUN"; then
+    CURRENT_STEP="检查上传配置和 IPA"
+    require_config CURL_COMMAND
+    command -v "$CURL_COMMAND" >/dev/null 2>&1 || fail "找不到 $CURL_COMMAND"
     check_service_config
     if [[ "$UPLOAD_ONLY_IPA" != /* ]]; then
       UPLOAD_ONLY_IPA="$(pwd)/$UPLOAD_ONLY_IPA"
@@ -536,13 +540,31 @@ main() {
     mkdir -p "$upload_run_dir"
     : > "$LOG_FILE"
 
-    trap on_error ERR
     upload_to_pgyer "$UPLOAD_ONLY_IPA" "$upload_result_file"
     log "蒲公英发布成功：$INSTALL_URL"
     CURRENT_STEP="发送成功通知"
-    send_feishu_notification "success" "$INSTALL_URL"
+    send_feishu_notification "success" "$INSTALL_URL" || warn "飞书通知发送失败，主流程继续"
     trap - ERR
     log "仅上传流程执行完成"
+    exit 0
+  fi
+
+  CURRENT_STEP="检查 Xcode 工程"
+  check_tools_and_project
+  prepare_container_args
+  load_build_metadata
+  print_summary
+
+  if is_true "$DRY_RUN"; then
+    print_dry_run
+    log "DRY RUN 检查完成，没有打包、上传或发送通知"
+    exit 0
+  fi
+
+  CURRENT_STEP="检查服务配置"
+  if [[ "$MODE" == "check" ]]; then
+    check_service_config
+    log "配置检查通过；未执行网络请求或打包"
     exit 0
   fi
 
@@ -562,10 +584,8 @@ main() {
   mkdir -p "$export_path"
   : > "$LOG_FILE"
 
-  trap on_error ERR
-
   if is_true "${FEISHU_NOTIFY_ON_START:-false}"; then
-    send_feishu_notification "start"
+    send_feishu_notification "start" || warn "飞书通知发送失败，主流程继续"
   fi
 
   CURRENT_STEP="生成 ExportOptions.plist"
@@ -586,7 +606,7 @@ main() {
   fi
 
   CURRENT_STEP="发送成功通知"
-  send_feishu_notification "success" "$INSTALL_URL"
+  send_feishu_notification "success" "$INSTALL_URL" || warn "飞书通知发送失败，主流程继续"
   trap - ERR
 
   log "全部流程执行完成"

@@ -13,7 +13,7 @@
   → 飞书“打包成功”卡片和蒲公英安装按钮
 ```
 
-任一步骤失败时，会发送红色的飞书失败卡片，并保留本地构建日志。
+完整打包和仅上传模式中，开启 `FEISHU_NOTIFY_ON_FAILURE` 且通知配置可用时，前置检查及后续流程失败都会尝试发送红色失败卡片。创建产物目录后产生的构建日志会保留；更早的检查错误输出到终端。`--check`、`--dry-run` 不发送通知。
 
 ## 1. 环境要求
 
@@ -23,7 +23,7 @@
 - Python 3
 - curl
 - Git
-- 项目自身依赖；SweepGo 当前使用 CocoaPods，因此需保证 `Pods/` 和 workspace 可用
+- 项目自身依赖；当前项目使用 CocoaPods，因此需保证 `Pods/` 和 workspace 可用
 
 检查命令：
 
@@ -85,13 +85,13 @@ cp BuildTools/iOSPackage/config.example.sh \
 chmod 600 BuildTools/iOSPackage/config.local.sh
 ```
 
-SweepGo 已生成本地配置，并预填以下工程信息：
+当前工程的配置示例：
 
 ```text
-Workspace: SweepGo.xcworkspace
-Scheme: SweepGo_dev
+Workspace: Foldo.xcworkspace
+Scheme: Foldo_dev
 Configuration: Release
-Bundle ID: com.go.clean.easily
+Bundle ID: com.smart.rate.media
 Export method: debugging
 Signing style: automatic
 ```
@@ -137,6 +137,8 @@ FEISHU_SIGN_SECRET="飞书签名密钥"
 ```bash
 BuildTools/iOSPackage/build.sh --notify-test
 ```
+
+该模式只要求 Python、应用名称和飞书配置，不检查 Xcode 或 Git。版本和分支显示为 `-`；发送失败返回非零退出码。
 
 ## 5. 蒲公英配置
 
@@ -227,7 +229,7 @@ BuildTools/iOSPackage/build.sh \
   --update-desc "补充测试包"
 ```
 
-该模式不会重新 Archive，上传成功后仍会发送包含安装按钮的飞书卡片。
+该模式不检查 Xcode 工程或签名配置，也不会重新 Archive。项目目录和 Git 仍用于读取分支与默认更新说明；上传成功后使用蒲公英返回的版本号发送包含安装按钮的飞书卡片。
 
 ### 6.7 跳过 clean
 
@@ -247,11 +249,11 @@ BuildTools/iOSPackage/build.sh --config /绝对路径/another-project.sh
 
 ```text
 BuildTools/iOSPackage/output/年月日_时分秒/
-├── SweepGo_dev.xcarchive
+├── Foldo_dev.xcarchive
 ├── ExportOptions.plist
 ├── build.log
 └── export/
-    └── SweepGo_dev.ipa
+    └── Foldo_dev.ipa
 ```
 
 这些内容位于 `BuildTools/iOSPackage/output/`，已被项目 `.gitignore` 排除，不会进入 Git。
@@ -268,7 +270,7 @@ BuildTools/iOSPackage/output/年月日_时分秒/
 
 ### 自动签名失败但 Xcode GUI 可以导出
 
-先在同一台机器使用 Xcode GUI 对 `SweepGo_dev` 成功 Archive/Distribute 一次，确认账号协议、证书和设备授权均已处理，然后重新执行脚本。
+先在同一台机器使用 Xcode GUI 对 `Foldo_dev` 成功 Archive/Distribute 一次，确认账号协议、证书和设备授权均已处理，然后重新执行脚本。
 
 ### 飞书通知失败但打包成功
 
@@ -277,3 +279,11 @@ BuildTools/iOSPackage/output/年月日_时分秒/
 ### 从其他目录执行
 
 脚本会根据自身位置和配置解析项目路径，可以从任意工作目录运行，不要求先 `cd` 到项目根目录。
+
+## 9. 脚本回归检查
+
+以下测试使用临时 Git 仓库和 worktree，并替换构建、上传及通知命令，不读取本地服务密钥或访问外部服务：
+
+```bash
+python3 -m unittest discover -s BuildTools/iOSPackage/tests -v
+```

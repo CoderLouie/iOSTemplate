@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 ###############################################################################
-# SweepGo Dev 自动打包本地配置
+# 当前项目 Dev 自动打包本地配置
 #
 # 本文件集中保存当前项目的全部打包配置和服务密钥。
 # 文件已经被 .gitignore 忽略，填写真实密钥后不要提交或发送给他人。
@@ -15,23 +15,23 @@ PROJECT_ROOT="../.."
 # 当前项目使用 CocoaPods，因此从 workspace 构建。
 XCODE_CONTAINER_TYPE="workspace"
 
-# SweepGo 的 CocoaPods Workspace 路径。
-XCODE_CONTAINER_PATH="UIKitProject.xcworkspace"
+# 当前项目的 CocoaPods Workspace 路径。
+XCODE_CONTAINER_PATH="Foldo.xcworkspace"
 
 # Dev Target 对应的 Shared Scheme。
-XCODE_SCHEME="UIKitProject_dev"
+XCODE_SCHEME="Foldo_dev"
 
 # GUI 中 Archive 使用 Release 配置。
 XCODE_CONFIGURATION="Release"
 
-# SweepGo_dev 当前配置的 Apple Developer Team ID。
+# 当前开发 Target 的 Apple Developer Team ID。
 DEVELOPMENT_TEAM="3VZYV6W78T"
 
-# SweepGo_dev 的 Bundle ID，用于防止误打其他 Target。
-# EXPECTED_BUNDLE_IDENTIFIER="com.go.clean.easily"
+# 当前开发 Target 的 Bundle ID，用于防止误打其他 Target。
+# EXPECTED_BUNDLE_IDENTIFIER="com.smart.rate.media"
 
 # 飞书卡片中显示的应用名称。
-APP_DISPLAY_NAME="UIKitProject_Dev"
+APP_DISPLAY_NAME="Foldo Dev"
 
 # 对应 Xcode GUI：Distribute App → Custom → Debugging。
 EXPORT_METHOD="debugging"
