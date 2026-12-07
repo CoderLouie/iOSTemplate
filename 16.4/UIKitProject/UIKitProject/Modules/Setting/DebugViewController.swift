@@ -1,3 +1,4 @@
+#if INTERNAL_DIAGNOSTICS
 //
 //  DebugViewController.swift
 //  UIKitProject
@@ -85,3 +86,4 @@ extension DebugViewController {
         }
     }
 }
+#endif

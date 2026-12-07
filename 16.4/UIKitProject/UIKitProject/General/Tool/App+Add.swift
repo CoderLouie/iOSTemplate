@@ -6,17 +6,22 @@
 //
 
 import UIKit
+#if INTERNAL_DIAGNOSTICS
+import SwifterKnifeDiagnostics
+#endif
 
 extension App {
     
+    /// 在内部构建输出控制台日志，按需同步到屏幕日志。
     static func log(_ content: @autoclosure () -> String,
                     tag: String = "App",
                     toScreen: Bool = true) {
-        guard logEnable else { return }
+#if INTERNAL_DIAGNOSTICS
         let str = content()
         print("[\(tag)] \(str)")
         guard toScreen else { return }
         SKS.log(str, level: .normal, tags: [tag])
+#endif
     }
     
     /// false表示正式环境，true表示测试服环境
@@ -28,9 +33,13 @@ extension App {
 #endif
     }
     
-    /// 用于Release环境输出日志(true), 正式包需设置为false
+    /// 表示当前构建是否编入内部诊断功能。
     static var logEnable: Bool {
-        return true
+#if INTERNAL_DIAGNOSTICS
+        true
+#else
+        false
+#endif
     }
     /// 是否是我们平常开发写代码的调试模式
     static var isCoding: Bool {
@@ -44,32 +53,9 @@ extension App {
         return false
 #endif
     }
-    
-    
-    static let devAppID = "6744311148"
-    static let disAppID = "6667106950"
-    
+
+    /// 读取当前环境的 App Store 数字 ID，创建商店记录后可在 Info.plist 填写。
     static var appID: String {
-#if DEVELOPMENT
-        return devAppID
-#else
-        return disAppID
-#endif
-    }
-    
-    static var devBundleId: String {
-        "com.go.clean.easily"
-    }
-    static var disBundleId: String {
-        "com.efficient.sweep.go"
-    }
-    static var bundleId: String {
-#if DEVELOPMENT
-        return devBundleId
-#else
-        return disBundleId
-#endif
+        Bundle.main.object(forInfoDictionaryKey: "AppStoreID") as? String ?? ""
     }
 }
-
-

@@ -6,11 +6,15 @@
 //
 
 import UIKit
+#if INTERNAL_DIAGNOSTICS
+import SwifterKnifeDiagnostics
+#endif
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
 
     var window: UIWindow?
 
+    /// 创建主窗口，并在内部构建连接屏幕日志窗口。
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
         // Use this method to optionally configure and attach the UIWindow `window` to the provided UIWindowScene `scene`.
         // If using a storyboard, the `window` property will automatically be initialized and attached to the scene.
@@ -21,6 +25,11 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         window.rootViewController = TabBarController()
         window.makeKeyAndVisible()
         self.window = window
+
+#if INTERNAL_DIAGNOSTICS
+        SKS.isEnable = App.logEnable
+        SKS.connect(to: scene)
+#endif
     }
 
     func sceneDidDisconnect(_ scene: UIScene) {

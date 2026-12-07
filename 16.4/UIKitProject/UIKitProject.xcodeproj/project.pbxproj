@@ -7,11 +7,20 @@
 	objects = {
 
 /* Begin PBXFileReference section */
+		699365EC3F9F975E2D9F92CF /* UIKitProject_dis_internal.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UIKitProject_dis_internal.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B65ED92B2FEBAEB90002BE33 /* UIKitProject_dev.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UIKitProject_dev.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		B65EDA1D2FEBB1CB0002BE33 /* UIKitProject_dis.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = UIKitProject_dis.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		1EF8F5BCA1D072E58C57A535 /* Exceptions for "UIKitProject" folder in "UIKitProject_dis_internal" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Other/Dev/Info.plist,
+				Other/Dis/Info.plist,
+			);
+			target = 1DF1B71B6E90F241EDE85766 /* UIKitProject_dis_internal */;
+		};
 		B65ED93D2FEBAEBA0002BE33 /* Exceptions for "UIKitProject" folder in "UIKitProject_dev" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
@@ -36,6 +45,7 @@
 			exceptions = (
 				B65ED93D2FEBAEBA0002BE33 /* Exceptions for "UIKitProject" folder in "UIKitProject_dev" target */,
 				B65EDA1E2FEBB1CB0002BE33 /* Exceptions for "UIKitProject" folder in "UIKitProject_dis" target */,
+				1EF8F5BCA1D072E58C57A535 /* Exceptions for "UIKitProject" folder in "UIKitProject_dis_internal" target */,
 			);
 			path = UIKitProject;
 			sourceTree = "<group>";
@@ -43,6 +53,13 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
+		B3727C48EA293E595E421990 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B65ED9282FEBAEB90002BE33 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -60,11 +77,19 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B482D2582F33446242316442 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		B65ED9222FEBAEB90002BE33 = {
 			isa = PBXGroup;
 			children = (
 				B65ED92D2FEBAEB90002BE33 /* UIKitProject */,
 				B65ED92C2FEBAEB90002BE33 /* Products */,
+				B482D2582F33446242316442 /* Frameworks */,
 			);
 			sourceTree = "<group>";
 		};
@@ -73,6 +98,7 @@
 			children = (
 				B65ED92B2FEBAEB90002BE33 /* UIKitProject_dev.app */,
 				B65EDA1D2FEBB1CB0002BE33 /* UIKitProject_dis.app */,
+				699365EC3F9F975E2D9F92CF /* UIKitProject_dis_internal.app */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -80,6 +106,26 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		1DF1B71B6E90F241EDE85766 /* UIKitProject_dis_internal */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = E7F46B8542A8DF9BA6418F0C /* Build configuration list for PBXNativeTarget "UIKitProject_dis_internal" */;
+			buildPhases = (
+				99943EABCFD95C8D07F57FED /* Sources */,
+				B3727C48EA293E595E421990 /* Frameworks */,
+				8019217F9262496C4D1C6390 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				B65ED92D2FEBAEB90002BE33 /* UIKitProject */,
+			);
+			name = UIKitProject_dis_internal;
+			productName = UIKitProject;
+			productReference = 699365EC3F9F975E2D9F92CF /* UIKitProject_dis_internal.app */;
+			productType = "com.apple.product-type.application";
+		};
 		B65ED92A2FEBAEB90002BE33 /* UIKitProject_dev */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = B65ED93E2FEBAEBA0002BE33 /* Build configuration list for PBXNativeTarget "UIKitProject_dev" */;
@@ -96,8 +142,6 @@
 				B65ED92D2FEBAEB90002BE33 /* UIKitProject */,
 			);
 			name = UIKitProject_dev;
-			packageProductDependencies = (
-			);
 			productName = UIKitProject;
 			productReference = B65ED92B2FEBAEB90002BE33 /* UIKitProject_dev.app */;
 			productType = "com.apple.product-type.application";
@@ -118,8 +162,6 @@
 				B65ED92D2FEBAEB90002BE33 /* UIKitProject */,
 			);
 			name = UIKitProject_dis;
-			packageProductDependencies = (
-			);
 			productName = UIKitProject;
 			productReference = B65EDA1D2FEBB1CB0002BE33 /* UIKitProject_dis.app */;
 			productType = "com.apple.product-type.application";
@@ -155,11 +197,19 @@
 			targets = (
 				B65ED92A2FEBAEB90002BE33 /* UIKitProject_dev */,
 				B65EDA162FEBB1CB0002BE33 /* UIKitProject_dis */,
+				1DF1B71B6E90F241EDE85766 /* UIKitProject_dis_internal */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
+		8019217F9262496C4D1C6390 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B65ED9292FEBAEB90002BE33 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -177,6 +227,13 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		99943EABCFD95C8D07F57FED /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		B65ED9272FEBAEB90002BE33 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -194,6 +251,45 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin XCBuildConfiguration section */
+		9492B3E75F536A605EC49B37 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3VZYV6W78T;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UIKitProject/Other/Dis/Info.plist;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) INTERNAL_DIAGNOSTICS";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
 		B65ED93F2FEBAEBA0002BE33 /* Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
@@ -222,13 +318,14 @@
 				);
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D DEVELOPMENT";
-				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) INTERNAL_DIAGNOSTICS";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -265,13 +362,14 @@
 				);
 				MARKETING_VERSION = 1.0;
 				OTHER_SWIFT_FLAGS = "$(inherited) -D DEVELOPMENT";
-				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject.dev;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
 				SUPPORTS_MACCATALYST = NO;
 				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
 				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) INTERNAL_DIAGNOSTICS";
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -478,6 +576,45 @@
 			};
 			name = Release;
 		};
+		CC4A03D26892BC324753E046 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 3VZYV6W78T;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = UIKitProject/Other/Dis/Info.plist;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown";
+				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.unbing.UIKitProject;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SUPPORTS_MACCATALYST = NO;
+				SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SUPPORTS_XR_DESIGNED_FOR_IPHONE_IPAD = NO;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) INTERNAL_DIAGNOSTICS";
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -504,6 +641,15 @@
 			buildConfigurations = (
 				B65EDA1B2FEBB1CB0002BE33 /* Debug */,
 				B65EDA1C2FEBB1CB0002BE33 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		E7F46B8542A8DF9BA6418F0C /* Build configuration list for PBXNativeTarget "UIKitProject_dis_internal" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CC4A03D26892BC324753E046 /* Release */,
+				9492B3E75F536A605EC49B37 /* Debug */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

@@ -77,7 +77,7 @@ BuildTools/iOSPackage/config.local.sh
 BuildTools/iOSPackage/config.example.sh
 ```
 
-`config.local.sh` 已加入 `.gitignore`。迁移到其他项目时，复制模板并修改这一份配置即可：
+`config.local.sh` 已加入 `.gitignore`。通过 Factory 创建工程时，会按新项目名生成这份配置。手动复制模板时，可用以下命令创建配置：
 
 ```bash
 cp BuildTools/iOSPackage/config.example.sh \
@@ -88,15 +88,17 @@ chmod 600 BuildTools/iOSPackage/config.local.sh
 当前工程的配置示例：
 
 ```text
-Workspace: Foldo.xcworkspace
-Scheme: Foldo_dev
+Workspace: UIKitProject.xcworkspace
+Scheme: UIKitProject_dev
 Configuration: Release
-Bundle ID: com.smart.rate.media
+Bundle ID: com.unbing.UIKitProject.dev
 Export method: debugging
 Signing style: automatic
 ```
 
-仍需填写三项本地密钥：
+使用 `UIKitProject_dis_internal` 打包时，将 Scheme 改为 `UIKitProject_dis_internal`，并将预期 Bundle ID 改为 `com.unbing.UIKitProject`。也可以复制一份配置并用 `--config` 选择。
+
+完整上传与通知流程需要填写以下三项本地配置：
 
 ```bash
 PGYER_API_KEY="蒲公英 API Key"
@@ -225,7 +227,7 @@ BuildTools/iOSPackage/build.sh \
 
 ```bash
 BuildTools/iOSPackage/build.sh \
-  --upload-only /绝对路径/YourApp.ipa \
+  --upload-only /绝对路径/UIKitProject_dev.ipa \
   --update-desc "补充测试包"
 ```
 
@@ -249,11 +251,11 @@ BuildTools/iOSPackage/build.sh --config /绝对路径/another-project.sh
 
 ```text
 BuildTools/iOSPackage/output/年月日_时分秒/
-├── Foldo_dev.xcarchive
+├── UIKitProject_dev.xcarchive
 ├── ExportOptions.plist
 ├── build.log
 └── export/
-    └── Foldo_dev.ipa
+    └── UIKitProject_dev.ipa
 ```
 
 这些内容位于 `BuildTools/iOSPackage/output/`，已被项目 `.gitignore` 排除，不会进入 Git。
@@ -270,7 +272,7 @@ BuildTools/iOSPackage/output/年月日_时分秒/
 
 ### 自动签名失败但 Xcode GUI 可以导出
 
-先在同一台机器使用 Xcode GUI 对 `Foldo_dev` 成功 Archive/Distribute 一次，确认账号协议、证书和设备授权均已处理，然后重新执行脚本。
+先在同一台机器使用 Xcode GUI 对 `UIKitProject_dev` 成功 Archive/Distribute 一次，确认账号协议、证书和设备授权均已处理，然后重新执行脚本。
 
 ### 飞书通知失败但打包成功
 

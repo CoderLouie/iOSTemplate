@@ -50,6 +50,7 @@ enum Finder {
         let projName = nspath.lastPathComponent
         return (projName, "\(projName).xcodeproj", "Podfile")
     }
+    /// 复制项目模板，并用目标目录名更新工程、源码和打包配置。
     private static func _cloneProject(fromPath: String, toPath: String) throws {
         let mgr = FileManager.default
         if mgr.fileExists(atPath: toPath) {
@@ -59,15 +60,22 @@ enum Finder {
         try mgr.createDirectory(atPath: toPath, withIntermediateDirectories: true)
         
         let fromInfo = pathInfos(of: fromPath)
+        let toInfo = pathInfos(of: toPath)
         let isClonePods = fromInfo.0.hasPrefix("PodLib")
 
         for name in try mgr.contentsOfDirectory(atPath: fromPath) {
 //            if name.hasPrefix(".") { continue }
             let srcPath = fromPath + name
             guard mgr.fileExists(atPath: srcPath) else { continue }
-            try mgr.copyItem(atPath: srcPath, toPath: toPath + name)
+            if fromInfo.projName == "UIKitProject", name == "BuildTools" {
+                try cloneBuildTools(fromPath: srcPath,
+                                    toPath: toPath + name,
+                                    templateName: fromInfo.projName,
+                                    projectName: toInfo.projName)
+            } else {
+                try mgr.copyItem(atPath: srcPath, toPath: toPath + name)
+            }
         }
-        let toInfo = pathInfos(of: toPath)
         let todayDate = self.todayDate
         
         let renamefile = { (path: String) throws -> Void in
@@ -138,6 +146,39 @@ enum Finder {
                                   "${YEAR}": year], at: toPath + name)
             }
             try renamefile(toPath + podspecFile)
+        }
+    }
+
+    /// 复制打包工具，并由样例生成属于新工程的本地配置。
+    private static func cloneBuildTools(fromPath: String, toPath: String, templateName: String, projectName: String) throws {
+        let manager = FileManager.default
+        let source = URL(fileURLWithPath: fromPath, isDirectory: true)
+        let destination = URL(fileURLWithPath: toPath, isDirectory: true)
+        try manager.createDirectory(at: destination, withIntermediateDirectories: true)
+
+        for item in try manager.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
+            let name = item.lastPathComponent
+            let output = destination.appendingPathComponent(name)
+            guard name == "iOSPackage" else {
+                try manager.copyItem(at: item, to: output)
+                continue
+            }
+
+            try manager.createDirectory(at: output, withIntermediateDirectories: false)
+            for file in try manager.contentsOfDirectory(at: item, includingPropertiesForKeys: nil) {
+                let filename = file.lastPathComponent
+                guard filename != "config.local.sh", filename != "output" else { continue }
+                try manager.copyItem(at: file, to: output.appendingPathComponent(filename))
+            }
+
+            let sample = output.appendingPathComponent("config.example.sh")
+            let readme = output.appendingPathComponent("README.md")
+            try replace(use: [templateName: projectName], at: sample.path)
+            try replace(use: [templateName: projectName], at: readme.path)
+
+            let config = output.appendingPathComponent("config.local.sh")
+            try manager.copyItem(at: sample, to: config)
+            try manager.setAttributes([.posixPermissions: 0o600], ofItemAtPath: config.path)
         }
     }
 }

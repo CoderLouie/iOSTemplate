@@ -19,22 +19,22 @@ PROJECT_ROOT="../.."
 XCODE_CONTAINER_TYPE="workspace"
 
 # Workspace 或 Project 路径。相对路径以 PROJECT_ROOT 为基准。
-XCODE_CONTAINER_PATH="YourApp.xcworkspace"
+XCODE_CONTAINER_PATH="UIKitProject.xcworkspace"
 
 # 用于打包的 Shared Scheme 名称。
-XCODE_SCHEME="YourApp_dev"
+XCODE_SCHEME="UIKitProject_dev"
 
 # Archive 使用的构建配置。Dev Target 通常仍使用 Release 进行归档。
 XCODE_CONFIGURATION="Release"
 
 # Xcode 开发团队 Team ID，用于自动签名和导出。
-DEVELOPMENT_TEAM="请填写 Apple Developer Team ID"
+DEVELOPMENT_TEAM="3VZYV6W78T"
 
 # 预期的主 App Bundle ID，用于在打包前校验是否选错 Target；留空则不校验。
-EXPECTED_BUNDLE_IDENTIFIER="com.example.app.dev"
+EXPECTED_BUNDLE_IDENTIFIER="com.unbing.UIKitProject.dev"
 
 # 飞书卡片中显示的应用名称。
-APP_DISPLAY_NAME="YourApp Dev"
+APP_DISPLAY_NAME="UIKitProject Dev"
 
 # Xcode 导出方式。
 # debugging 对应 GUI：Distribute App → Custom → Debugging。

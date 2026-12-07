@@ -14,31 +14,54 @@ install! 'cocoapods', :preserve_pod_file_structure => true
 
 def use_local = true
 
-def commonPods 
-  
+# 商业化项目可开启自研发行依赖。
+def use_issued = false
+
+# 按宿主构建用途引入基础库和可选的诊断能力。
+def commonPods(diagnostics: false)
   pod 'SnapKit', :git => 'https://github.com/CoderLouie/SnapKit.git', :branch => 'my_source'
-  # pod 'lottie-ios'
   pod 'Alamofire'
 
-  if use_local
-    pod 'SwifterKnife', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/SwifterKnife'
-    # pod 'SwiftyTiger/Thinking', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyTiger'
-    # pod 'SwiftyNetwork', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyNetwork'
-    # pod 'SwiftyIssued/Thinking', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyIssued'
+  knife_source = if use_local
+    { :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Github/SwifterKnife' }
   else
-    pod 'SwifterKnife', :git => 'https://github.com/CoderLouie/SwifterKnife.git', :branch => 'develop'
-    # pod 'SwiftyTiger/Thinking', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHTiger.git'
-    # pod 'SwiftyNetwork', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHNetwork.git'
-    # pod 'SwiftyIssued/Thinking', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHIssued.git'
+    { :git => 'https://github.com/CoderLouie/SwifterKnife.git', :branch => 'develop' }
   end
+  pod 'SwifterKnife', **knife_source
+  pod 'SwifterKnifeDiagnostics', **knife_source if diagnostics
 
+  if use_issued
+    issued_subspec = diagnostics ? 'SwiftyIssued/Diagnostics' : 'SwiftyIssued/Thinking'
+    if use_local
+      pod 'SwiftyTiger/Thinking', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyTiger'
+      pod 'SwiftyNetwork', :path => '/Users/liyang/Desktop/Program/Unbing/SourceTree/Pods/WH/SwiftyNetwork'
+    else
+      pod 'SwiftyTiger/Thinking', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHTiger.git'
+      pod 'SwiftyNetwork', :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHNetwork.git'
+    end
+
+    # 本地覆盖须指向已迁移到独立诊断 Pod 的 SwiftyIssued checkout。
+    issued_path = use_local ? ENV['SWIFTYISSUED_LOCAL_PATH'] : nil
+    if issued_path
+      pod issued_subspec, :path => issued_path
+    else
+      pod issued_subspec, :git => 'https://codeup.aliyun.com/6038a3e4d4d1946203776b3c/Pod/WHIssued.git',
+          :commit => '8d8dea18c978bb7feda378558028d2edd2c60602'
+    end
+  end
 end
 
-target 'UIKitProject_dev' do
-  commonPods
+project_name = 'UIKitProject'
+
+target "#{project_name}_dev" do
+  commonPods(diagnostics: true)
 end
 
-target 'UIKitProject_dis' do
+target "#{project_name}_dis_internal" do
+  commonPods(diagnostics: true)
+end
+
+target "#{project_name}_dis" do
   commonPods
 end
 
@@ -51,9 +74,3 @@ post_install do |installer|
     end
   end
 end
-
-
-
-
-
- 
